@@ -672,15 +672,20 @@ class Model extends CI_Model
     {
         $jenis = $data['jenis'];
 
-        $this->db->select('DAYNAME(tgl_nilai) as nama_hari,
-			DAYOFWEEK(tgl_nilai) as hari,
-			ROUND(AVG(skor_ramah),2) as rata_keramahan,
-			ROUND(AVG(skor_puas),2) as rata_kepuasan,
-			COUNT(*) as jumlah_responden');
+        $this->db->select('
+            DAYNAME(tgl_nilai) AS nama_hari,
+            DAYOFWEEK(tgl_nilai) AS hari,
+            ROUND(AVG(skor_ramah), 2) AS rata_keramahan,
+            ROUND(AVG(skor_puas), 2) AS rata_kepuasan,
+            COUNT(*) AS jumlah_responden
+        ');
 
         if ($jenis == '0') {
+
             $this->db->where('YEAR(tgl_nilai)', date('Y'));
+
         } elseif ($jenis == '1') {
+
             $tahun = $data['data_nilai']['tahun'];
             $triwulan = $data['data_nilai']['triwulan'];
 
@@ -689,31 +694,43 @@ class Model extends CI_Model
                     $tgl_awal = $tahun . '-01-01';
                     $tgl_akhir = $tahun . '-03-31';
                     break;
+
                 case '2':
                     $tgl_awal = $tahun . '-04-01';
                     $tgl_akhir = $tahun . '-06-30';
                     break;
+
                 case '3':
                     $tgl_awal = $tahun . '-07-01';
                     $tgl_akhir = $tahun . '-09-30';
                     break;
+
                 case '4':
                     $tgl_awal = $tahun . '-10-01';
                     $tgl_akhir = $tahun . '-12-31';
                     break;
             }
-            $this->db->where('DATE(tgl_nilai) <= "' . $tgl_akhir . '"');
-            $this->db->where('DATE(tgl_nilai) >= "' . $tgl_awal . '"');
+
+            $this->db->where('DATE(tgl_nilai) >=', $tgl_awal);
+            $this->db->where('DATE(tgl_nilai) <=', $tgl_akhir);
+
         } else {
+
             $tgl_awal = $data['data_nilai']['tgl_awal'];
             $tgl_akhir = $data['data_nilai']['tgl_akhir'];
 
-            $this->db->where('DATE(tgl_nilai) <= "' . $tgl_akhir . '"');
-            $this->db->where('DATE(tgl_nilai) >= "' . $tgl_awal . '"');
+            $this->db->where('DATE(tgl_nilai) >=', $tgl_awal);
+            $this->db->where('DATE(tgl_nilai) <=', $tgl_akhir);
         }
 
-        $this->db->group_by('DAYOFWEEK(tgl_nilai)');
+        // Perbaikan ONLY_FULL_GROUP_BY
+        $this->db->group_by(array(
+            'DAYNAME(tgl_nilai)',
+            'DAYOFWEEK(tgl_nilai)'
+        ));
+
         $this->db->order_by('hari', 'ASC');
+
         return $this->db->get('v_nilai_petugas')->result();
     }
 }

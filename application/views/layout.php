@@ -269,6 +269,15 @@
         </script>
 
         <script src="assets/js/survei.js"></script>
+        <script type="application/json" data-sso-idle-cfg>
+        {
+            "cekUrl": "<?= site_url('cek_token') ?>",
+                "keluarUrl": "<?= site_url('keluar') ?>",
+                    "idleMin": 27,
+                        "accessMin": 30
+        }
+    </script>
+    <script src="<?= site_url('assets/js/sso_idle.js') ?>"></script>
     </div>
 </body>
 
